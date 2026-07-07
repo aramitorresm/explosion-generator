@@ -118,8 +118,8 @@ body {
 .label-bottom-right { bottom: 16px; right: 16px; text-align: right; }
 
 #mainSvg {
-  width: 78%;
-  height: 78%;
+  width: 88%;
+  height: 88%;
   z-index: 1;
   position: relative;
 }
@@ -130,8 +130,8 @@ body {
   display: none;
 }
 .stage-card.frame-hidden #mainSvg {
-  width: 92%;
-  height: 92%;
+  width: 98%;
+  height: 98%;
 }
 
 .stage-card.light-mode {

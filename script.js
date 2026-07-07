@@ -33,8 +33,16 @@ function blobPath(points) {
   return d + "Z";
 }
 
+// radius of a superellipse ("squircle") at a given angle — higher n pushes
+// the silhouette out toward the corners of its bounding square (chunky/inflated look)
+function squircleRadius(angle, a, n) {
+  const c = Math.abs(Math.cos(angle));
+  const s = Math.abs(Math.sin(angle));
+  return a / Math.pow(Math.pow(c, n) + Math.pow(s, n), 1 / n);
+}
+
 function generateBlobPoints(cfg, rng) {
-  const { lobes, lobeAmp, irregularity, radius, phase } = cfg;
+  const { lobes, lobeAmp, irregularity, radius, phase, inflate } = cfg;
   const numPoints = Math.max(lobes * 3, 24);
   const f2 = 2 + Math.floor(rng() * 3);
   const f3 = 5 + Math.floor(rng() * 4);
@@ -43,11 +51,26 @@ function generateBlobPoints(cfg, rng) {
   const points = [];
   for (let i = 0; i < numPoints; i++) {
     const angle = (i / numPoints) * Math.PI * 2;
-    let r = radius;
+    let r = squircleRadius(angle, radius, inflate);
     r *= 1 + lobeAmp * Math.cos(angle * lobes + phase);
     r *= 1 + irregularity * 0.6 * Math.sin(angle * f2 + p2);
     r *= 1 + irregularity * 0.4 * Math.sin(angle * f3 + p3);
     points.push(polar(CENTER, CENTER, r, angle));
+  }
+
+  // keep the silhouette fully inside the viewBox no matter how the sliders
+  // push points outward (lobeAmp/irregularity can exceed the square bounds)
+  const maxHalfExtent = VIEW / 2 - 6;
+  let maxOffset = 0;
+  for (const [x, y] of points) {
+    maxOffset = Math.max(maxOffset, Math.abs(x - CENTER), Math.abs(y - CENTER));
+  }
+  const scale = maxOffset > maxHalfExtent ? maxHalfExtent / maxOffset : 1;
+  if (scale < 1) {
+    for (const p of points) {
+      p[0] = CENTER + (p[0] - CENTER) * scale;
+      p[1] = CENTER + (p[1] - CENTER) * scale;
+    }
   }
   return points;
 }
@@ -81,6 +104,7 @@ function readControls() {
     spikes: +document.getElementById("spikes").value,
     sharpness: +document.getElementById("sharpness").value,
     starSize: +document.getElementById("starSize").value,
+    inflate: +document.getElementById("inflate").value,
     size: +document.getElementById("size").value,
     colorMode: document.getElementById("colorMode").value,
     showFrame: document.getElementById("showFrame").checked,
@@ -89,13 +113,14 @@ function readControls() {
 
 function buildShapeMarkup(params, rngSeed, opts = {}) {
   const rng = mulberry32(rngSeed);
-  const blobRadius = VIEW * 0.42;
+  const blobRadius = VIEW * 0.47;
   const blobPts = generateBlobPoints({
     lobes: params.lobes,
     lobeAmp: params.lobeAmp,
     irregularity: params.irregularity,
     radius: blobRadius,
     phase: 0,
+    inflate: params.inflate,
   }, rng);
   const outerD = blobPath(blobPts);
   const starOuterR = blobRadius * params.starSize * 0.65;
@@ -113,7 +138,7 @@ function buildShapeMarkup(params, rngSeed, opts = {}) {
 
 function buildDotClusterMarkup(params, rngSeed) {
   const rng = mulberry32(rngSeed);
-  const starOuterR = VIEW * 0.42 * params.starSize * 0.65;
+  const starOuterR = VIEW * 0.47 * params.starSize * 0.65;
   const phase = rng() * Math.PI * 2;
   const dotR = VIEW * 0.09;
   let circles = "";
@@ -144,6 +169,7 @@ function render() {
   document.getElementById("val-spikes").textContent = p.spikes;
   document.getElementById("val-sharpness").textContent = p.sharpness.toFixed(2);
   document.getElementById("val-starSize").textContent = p.starSize.toFixed(2);
+  document.getElementById("val-inflate").textContent = p.inflate.toFixed(1);
   document.getElementById("val-size").textContent = p.size + "px";
 
   const stageCard = document.getElementById("stageCard");
@@ -223,8 +249,8 @@ function randomize() {
 
 window.addEventListener("DOMContentLoaded", () => {
   const defaults = {
-    lobes: 9, lobeAmp: 0.18, irregularity: 0.08,
-    spikes: 11, sharpness: 0.28, starSize: 0.55,
+    lobes: 7, lobeAmp: 0.22, irregularity: 0.06,
+    spikes: 11, sharpness: 0.28, starSize: 0.5, inflate: 4.5,
     size: 320, colorMode: "dark", showFrame: true,
   };
   for (const [id, val] of Object.entries(defaults)) {
