@@ -105,7 +105,7 @@ function readControls() {
     irregularity: +document.getElementById("irregularity").value,
     spikes: +document.getElementById("spikes").value,
     sharpness: +document.getElementById("sharpness").value,
-    starSize: +document.getElementById("starSize").value,
+    centerGrowth: +document.getElementById("centerGrowth").value,
     inflate: +document.getElementById("inflate").value,
     growth: +document.getElementById("growth").value,
     size: +document.getElementById("size").value,
@@ -125,8 +125,13 @@ function buildShapeMarkup(params, rngSeed, opts = {}) {
     growth: params.growth,
   }, rng);
   const outerD = blobPath(blobPts);
-  const effectiveRadius = (VIEW / 2 - 6) * params.growth;
-  const starOuterR = effectiveRadius * params.starSize * 0.65;
+  // cap the star to the blob's own tightest local radius so "Hinchar centro"
+  // can go all the way to 1 without ever poking its spikes past the blob edge
+  let blobMinRadius = Infinity;
+  for (const [x, y] of blobPts) {
+    blobMinRadius = Math.min(blobMinRadius, Math.hypot(x - CENTER, y - CENTER));
+  }
+  const starOuterR = params.centerGrowth * blobMinRadius * 0.88;
   const innerD = opts.solidStarOnly ? "" : starPath({
     spikes: params.spikes,
     outerR: starOuterR,
@@ -141,7 +146,7 @@ function buildShapeMarkup(params, rngSeed, opts = {}) {
 
 function buildDotClusterMarkup(params, rngSeed) {
   const rng = mulberry32(rngSeed);
-  const starOuterR = (VIEW / 2 - 6) * params.growth * params.starSize * 0.65;
+  const starOuterR = (VIEW / 2 - 6) * params.growth * params.centerGrowth * 0.65;
   const phase = rng() * Math.PI * 2;
   const dotR = VIEW * 0.09;
   let circles = "";
@@ -171,7 +176,7 @@ function render() {
   document.getElementById("val-irregularity").textContent = p.irregularity.toFixed(2);
   document.getElementById("val-spikes").textContent = p.spikes;
   document.getElementById("val-sharpness").textContent = p.sharpness.toFixed(2);
-  document.getElementById("val-starSize").textContent = p.starSize.toFixed(2);
+  document.getElementById("val-centerGrowth").textContent = Math.round(p.centerGrowth * 100) + "%";
   document.getElementById("val-inflate").textContent = p.inflate.toFixed(1);
   document.getElementById("val-growth").textContent = Math.round(p.growth * 100) + "%";
   document.getElementById("val-size").textContent = p.size + "px";
@@ -295,7 +300,7 @@ function updateFullscreenLabel() {
 window.addEventListener("DOMContentLoaded", () => {
   const defaults = {
     lobes: 7, lobeAmp: 0.22, irregularity: 0.06,
-    spikes: 11, sharpness: 0.28, starSize: 0.5, inflate: 4.5, growth: 0.85,
+    spikes: 11, sharpness: 0.28, centerGrowth: 0.5, inflate: 4.5, growth: 0.85,
     size: 320, colorMode: "dark", showFrame: true,
   };
   for (const [id, val] of Object.entries(defaults)) {
