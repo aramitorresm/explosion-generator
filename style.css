@@ -140,6 +140,29 @@ body {
 }
 .stage-card.light-mode .grid-lines { opacity: 0.15; filter: invert(1); }
 
+.stage-card:fullscreen,
+.stage-card.big-mode {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none;
+  aspect-ratio: unset;
+}
+.stage-card:fullscreen #mainSvg,
+.stage-card.big-mode #mainSvg {
+  width: min(90vw, 90vh);
+  height: min(90vw, 90vh);
+}
+
+.stage-card.big-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
 .variants {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

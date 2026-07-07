@@ -247,6 +247,47 @@ function randomize() {
   render();
 }
 
+function isBig() {
+  return !!document.fullscreenElement || document.getElementById("stageCard").classList.contains("big-mode");
+}
+
+function escListener(e) {
+  if (e.key === "Escape") exitBig();
+}
+
+function enableBigFallback() {
+  document.getElementById("stageCard").classList.add("big-mode");
+  document.body.classList.add("no-scroll");
+  document.addEventListener("keydown", escListener);
+  updateFullscreenLabel();
+}
+
+function exitBig() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  document.getElementById("stageCard").classList.remove("big-mode");
+  document.body.classList.remove("no-scroll");
+  document.removeEventListener("keydown", escListener);
+  updateFullscreenLabel();
+}
+
+function toggleFullscreen() {
+  const stageCard = document.getElementById("stageCard");
+  if (isBig()) {
+    exitBig();
+    return;
+  }
+  if (stageCard.requestFullscreen) {
+    stageCard.requestFullscreen().catch(() => enableBigFallback());
+  } else {
+    enableBigFallback();
+  }
+}
+
+function updateFullscreenLabel() {
+  const btn = document.getElementById("fullscreenBtn");
+  btn.textContent = isBig() ? "SALIR DE PANTALLA COMPLETA ⛶" : "PANTALLA COMPLETA ⛶";
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   const defaults = {
     lobes: 7, lobeAmp: 0.22, irregularity: 0.06,
@@ -266,6 +307,8 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("randomizeBtn").addEventListener("click", randomize);
   document.getElementById("exportSvgBtn").addEventListener("click", exportSvg);
   document.getElementById("exportPngBtn").addEventListener("click", exportPng);
+  document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", updateFullscreenLabel);
 
   render();
 });
