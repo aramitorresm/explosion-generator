@@ -1,0 +1,235 @@
+:root {
+  --orange: #ff4b1f;
+  --ink: #111111;
+  --paper: #f4f2ee;
+  --line: rgba(0,0,0,0.35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  background: var(--orange);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 15px;
+}
+.brand-mark { font-size: 20px; }
+
+.topbar-meta {
+  display: flex;
+  gap: 24px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stage-card {
+  position: relative;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 25%),
+    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 25%);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  font-size: 11px;
+  opacity: 0.6;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.corner-tl { top: 8px; left: 8px; }
+.corner-tr { top: 8px; right: 8px; }
+.corner-bl { bottom: 8px; left: 8px; }
+.corner-br { bottom: 8px; right: 8px; }
+
+.label {
+  position: absolute;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  max-width: 42%;
+  opacity: 0.8;
+  z-index: 2;
+}
+.label-top-left { top: 30px; left: 16px; }
+.label-bottom-left { bottom: 16px; left: 16px; max-width: 46%; }
+.label-bottom-right { bottom: 16px; right: 16px; text-align: right; }
+
+#mainSvg {
+  width: 78%;
+  height: 78%;
+  z-index: 1;
+  position: relative;
+}
+
+.stage-card.frame-hidden .corner,
+.stage-card.frame-hidden .grid-lines,
+.stage-card.frame-hidden .label {
+  display: none;
+}
+.stage-card.frame-hidden #mainSvg {
+  width: 92%;
+  height: 92%;
+}
+
+.stage-card.light-mode {
+  background: #111111;
+  color: #f4f2ee;
+}
+.stage-card.light-mode .grid-lines { opacity: 0.15; filter: invert(1); }
+
+.variants {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.variant-card {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14%;
+}
+.variant-card svg { width: 100%; height: 100%; }
+.variant-invert { background: #111111; }
+
+.panel {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 20px;
+}
+
+.panel-group h3 {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-group label {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+.panel-group label:last-child { margin-bottom: 0; }
+
+.val {
+  float: right;
+  opacity: 0.6;
+}
+
+input[type="range"] {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  margin-top: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 6px;
+  border: 1px solid var(--ink);
+  background: #fff;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toggle-row input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.15s, color 0.15s;
+}
+button:hover { background: var(--orange); border-color: var(--ink); color: var(--ink); }
+
+.actions { gap: 10px; display: flex; flex-direction: column; }
+.export-row { display: flex; gap: 8px; }
+.export-row button { font-size: 9.5px; padding: 10px 6px; }
